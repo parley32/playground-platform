@@ -35,9 +35,11 @@ func run(input []string, output io.Writer) error {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	results := make(chan int, jobsNumber)
-	jobs := make(chan int, jobsNumber)
+	results := make(chan int)
+	jobs := make(chan int)
 	var wg sync.WaitGroup
+	var jobsStarted int
+	var jobsFinished int
 
 	for i := range workerNumber {
 		wg.Add(1)
@@ -46,10 +48,18 @@ func run(input []string, output io.Writer) error {
 			getReadyForWork(ctx, jobs, results)
 		}(i)
 	}
-	for j := range jobsNumber {
-		jobs <- jobsNumber - j
-	}
-	close(jobs)
+	wg.Go(func() {
+		defer close(jobs)
+		for j := range jobsNumber {
+			select {
+			case <-ctx.Done():
+				return
+			case jobs <- jobsNumber - j:
+				jobsStarted++
+			}
+		}
+
+	})
 
 	go func() {
 		wg.Wait()
@@ -57,8 +67,11 @@ func run(input []string, output io.Writer) error {
 	}()
 
 	for result := range results {
+		jobsFinished++
 		fmt.Fprintf(output, "Result: %v\n", result)
 	}
+
+	fmt.Fprintf(output, "Jobs Aborted: %v, Never Started: %v, Completed: %v\n", jobsStarted-jobsFinished, jobsNumber-jobsStarted, jobsFinished)
 
 	return nil
 }
@@ -78,6 +91,7 @@ func getReadyForWork(ctx context.Context, jobs <-chan int, results chan int) {
 	}
 }
 
+// TODO: If workers need to be stopped early, abort ongoing tasks as soon as possible, without letting ongoing tasks complete (stopping task completion might be the reason for the exit).
 func doJob(ctx context.Context, j int, results chan<- int) {
 	timer := time.NewTimer(100 * time.Millisecond)
 	defer timer.Stop()

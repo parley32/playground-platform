@@ -65,6 +65,10 @@ func TestRunResults(t *testing.T) {
 	}
 
 	got := strings.Split(strings.TrimSpace(output.String()), "\n")
+	if len(got) == 0 {
+		t.Fatalf("run() failed to print the expected amount of lines")
+	}
+	got = got[:len(got)-1]
 	sort.Strings(got)
 
 	if !reflect.DeepEqual(got, want) {
