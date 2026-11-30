@@ -12,8 +12,13 @@ import (
 	"time"
 )
 
+type WorkFunc func(ctx context.Context, j int) (int, error)
+
 func main() {
-	if err := run(os.Args, os.Stdout, jobWork); err != nil {
+	const prodDeadline = 2 * time.Second
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if err := run(ctx, os.Args, os.Stdout, jobWork, prodDeadline); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -31,7 +36,7 @@ func jobWork(ctx context.Context, j int) (int, error) {
 	}
 }
 
-func run(input []string, output io.Writer, work func(ctx context.Context, j int) (int, error)) error {
+func run(ctx context.Context, input []string, output io.Writer, work WorkFunc, deadline time.Duration) error {
 	if len(input) != 3 {
 		return fmt.Errorf("Usage: workerPool <workerNumber> <jobsNumber>\nExample: workerPool 3 10")
 	}
@@ -44,13 +49,11 @@ func run(input []string, output io.Writer, work func(ctx context.Context, j int)
 		return err
 	}
 
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
 	exited := make(chan struct{})
 	defer close(exited)
 	done := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() {
-		timer := time.NewTimer(2 * time.Second)
+		timer := time.NewTimer(deadline)
 		defer timer.Stop()
 		select {
 		case <-timer.C:

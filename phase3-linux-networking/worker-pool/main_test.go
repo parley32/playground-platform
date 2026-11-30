@@ -49,7 +49,9 @@ func TestRun(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if err := run(test.inputs, io.Discard, jobWork); (err != nil) != test.wantErr {
+			ctx := context.Context(context.Background())
+			const deadline = 2 * time.Second
+			if err := run(ctx, test.inputs, io.Discard, jobWork, deadline); (err != nil) != test.wantErr {
 				t.Fatalf("run() returns err = %v, want %v", err, test.wantErr)
 			}
 		})
@@ -59,8 +61,9 @@ func TestRun(t *testing.T) {
 func TestRunResults(t *testing.T) {
 	var output bytes.Buffer
 	want := []string{"Result: 1", "Result: 2", "Result: 3", "Result: 4", "Result: 5"}
-
-	if err := run([]string{"workerPool", "2", "5"}, &output, jobWork); err != nil {
+	ctx := context.Context(context.Background())
+	const deadline = 2 * time.Second
+	if err := run(ctx, []string{"workerPool", "2", "5"}, &output, jobWork, deadline); err != nil {
 		t.Fatalf("run() returned an unexpected error: %v", err)
 	}
 
