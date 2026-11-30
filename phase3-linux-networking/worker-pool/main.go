@@ -13,13 +13,13 @@ import (
 )
 
 func main() {
-	if err := run(os.Args, os.Stdout, work); err != nil {
+	if err := run(os.Args, os.Stdout, jobWork); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func work(ctx context.Context, j int) (int, error) {
+func jobWork(ctx context.Context, j int) (int, error) {
 	timer := time.NewTimer(100 * time.Millisecond)
 	defer timer.Stop()
 
@@ -46,6 +46,19 @@ func run(input []string, output io.Writer, work func(ctx context.Context, j int)
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	exited := make(chan struct{})
+	defer close(exited)
+	done := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() {
+		timer := time.NewTimer(2 * time.Second)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+			close(done)
+		case <-exited:
+		}
+	})
+	defer stop()
 
 	results := make(chan int)
 	jobs := make(chan int)
@@ -70,15 +83,25 @@ func run(input []string, output io.Writer, work func(ctx context.Context, j int)
 		}
 
 	})
-
+	// closing results AFTER wg.Wait() so stuck workers don't attempt to send on a closed results channel
 	go func() {
 		wg.Wait()
 		close(results)
 	}()
 
-	for result := range results {
-		jobsFinished++
-		fmt.Fprintf(output, "Result: %v\n", result)
+printingLoop:
+	for {
+		select {
+		case <-done:
+			fmt.Fprintf(output, "Jobs Completed: %v\n", jobsFinished)
+			return fmt.Errorf("shutdown: %w", context.DeadlineExceeded)
+		case result, ok := <-results:
+			if !ok {
+				break printingLoop
+			}
+			jobsFinished++
+			fmt.Fprintf(output, "Result: %v\n", result)
+		}
 	}
 
 	fmt.Fprintf(output, "Jobs Aborted: %v, Never Started: %v, Completed: %v\n", jobsStarted-jobsFinished, jobsNumber-jobsStarted, jobsFinished)
