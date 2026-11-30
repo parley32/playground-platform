@@ -1,1 +1,1 @@
-'Add a test row with a real child that kills itself' -> Claude, on testing processes
+'tis the merry season of the sprint
