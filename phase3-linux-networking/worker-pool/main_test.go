@@ -49,7 +49,7 @@ func TestRun(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if err := run(test.inputs, io.Discard); (err != nil) != test.wantErr {
+			if err := run(test.inputs, io.Discard, work); (err != nil) != test.wantErr {
 				t.Fatalf("run() returns err = %v, want %v", err, test.wantErr)
 			}
 		})
@@ -60,7 +60,7 @@ func TestRunResults(t *testing.T) {
 	var output bytes.Buffer
 	want := []string{"Result: 1", "Result: 2", "Result: 3", "Result: 4", "Result: 5"}
 
-	if err := run([]string{"workerPool", "2", "5"}, &output); err != nil {
+	if err := run([]string{"workerPool", "2", "5"}, &output, work); err != nil {
 		t.Fatalf("run() returned an unexpected error: %v", err)
 	}
 
@@ -84,7 +84,7 @@ func TestGetReadyForWorkStopsOnCancel(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		getReadyForWork(ctx, jobs, results)
+		getReadyForWork(ctx, jobs, results, work)
 	}()
 
 	cancel()

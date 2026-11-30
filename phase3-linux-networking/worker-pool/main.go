@@ -13,13 +13,25 @@ import (
 )
 
 func main() {
-	if err := run(os.Args, os.Stdout); err != nil {
+	if err := run(os.Args, os.Stdout, work); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(input []string, output io.Writer) error {
+func work(ctx context.Context, j int) (int, error) {
+	timer := time.NewTimer(100 * time.Millisecond)
+	defer timer.Stop()
+
+	select {
+	case <-ctx.Done():
+		return 0, ctx.Err()
+	case <-timer.C:
+		return j, nil
+	}
+}
+
+func run(input []string, output io.Writer, work func(ctx context.Context, j int) (int, error)) error {
 	if len(input) != 3 {
 		return fmt.Errorf("Usage: workerPool <workerNumber> <jobsNumber>\nExample: workerPool 3 10")
 	}
@@ -41,12 +53,10 @@ func run(input []string, output io.Writer) error {
 	var jobsStarted int
 	var jobsFinished int
 
-	for i := range workerNumber {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
-			getReadyForWork(ctx, jobs, results)
-		}(i)
+	for range workerNumber {
+		wg.Go(func() {
+			getReadyForWork(ctx, jobs, results, work)
+		})
 	}
 	wg.Go(func() {
 		defer close(jobs)
@@ -76,7 +86,7 @@ func run(input []string, output io.Writer) error {
 	return nil
 }
 
-func getReadyForWork(ctx context.Context, jobs <-chan int, results chan int) {
+func getReadyForWork(ctx context.Context, jobs <-chan int, results chan int, work func(ctx context.Context, j int) (int, error)) {
 
 	for {
 		select {
@@ -86,26 +96,22 @@ func getReadyForWork(ctx context.Context, jobs <-chan int, results chan int) {
 			if !ok {
 				return
 			}
-			doJob(ctx, j, results)
+			doJob(ctx, j, results, work)
 		}
 	}
 }
 
-// TODO: If workers need to be stopped early, abort ongoing tasks as soon as possible, without letting ongoing tasks complete (stopping task completion might be the reason for the exit).
-func doJob(ctx context.Context, j int, results chan<- int) {
-	timer := time.NewTimer(100 * time.Millisecond)
-	defer timer.Stop()
-
-	select {
-	case <-ctx.Done():
+// If workers need to be stopped early, abort ongoing tasks as soon as possible, without letting ongoing tasks complete (stopping task completion might be the reason for the exit).
+func doJob(ctx context.Context, j int, results chan<- int, work func(ctx context.Context, j int) (int, error)) {
+	result, err := work(ctx, j)
+	if err != nil {
 		return
-	case <-timer.C:
 	}
 
 	select {
 	case <-ctx.Done():
 		return
-	case results <- j:
+	case results <- result:
 	}
 }
 
