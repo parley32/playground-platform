@@ -5,6 +5,12 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-01 — Inject time as a field (`now func() time.Time`) through an
+  unexported constructor, and read it once per call. Set every time-derived
+  field (like `last`) from the same injected clock, or a fake clock in tests
+  disagrees with the real one by decades. ([day](../days/2026-12-01.md))
+- 2026-12-01 — Pick test values that make the bug visible: `rate = 1` makes
+  seconds and tokens the same number, and "at least one" can't catch "too many".
 - 2026-11-30 — To test cancellation without sleeps, have the work signal the
   test ("I started") and only then cancel. Use a buffered channel of 1 with a
   non-blocking send (`select` + `default`): unbuffered, the send fails when the

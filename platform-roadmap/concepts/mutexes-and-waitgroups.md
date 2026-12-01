@@ -44,6 +44,11 @@ fmt.Println(result)
 - Calling `wg.Add` inside the goroutine — `Wait` may run first and return early.
 - Forgetting `Done()` — `Wait` blocks forever. Use `defer wg.Done()`.
 - Some code path touching the data without taking the lock.
+- Declaring the mutex as a local variable inside the method (`var mu sync.Mutex`
+  in `Allow()`): every call gets its own lock, so nothing is protected. The
+  mutex lives next to the data it guards, as a struct field (`l.mu`).
+- Copying a struct that contains a mutex: the copy has a separate lock. Use
+  pointer receivers and return `*T`; `go vet` (copylocks) catches copies.
 - Holding a lock during slow work (network, disk).
 - Spawning a goroutine per tiny task: overhead exceeds the work.
 - Debug with `go run -race` / `go test -race` — it names the racing lines.
@@ -52,6 +57,7 @@ fmt.Println(result)
 `sync.RWMutex`, `sync.Once`, `sync/atomic`.
 
 ## Seen in
+- `phase3-linux-networking/token-bucket-limiter` (`mu` field + `defer Unlock` in `Allow`, concurrent test with `wg.Go`), [2026-12-01](../days/2026-12-01.md)
 - `phase1-go-fluency/concurrent-mutex-sum-calculator`
 - `phase1-go-fluency/concurrent-channel-sum-calculator` (channel version)
 - [2026-09-30 day log](../days/2026-09-30.md)
