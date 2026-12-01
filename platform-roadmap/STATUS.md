@@ -5,7 +5,7 @@
 **Project code lives in:** `../phase1-go-fluency/`, `../phase3-linux-networking/` (one folder and one `go.mod` per phase; renamed from `week01`–`week03` on 2026-11-23)
 
 ## In flight
-- Nothing in flight. Next Phase 3 build not picked yet (see Next step).
+- `phase3-linux-networking/rate-limiter`: started 2026-12-01. Token bucket, 3-session outline in `days/2026-12-01.md`.
 
 ## Done recently
 - `phase3-linux-networking/worker-pool`: **done** (2026-11-30, `b5060da`). Producer goroutine + unbuffered `jobs`, abort-on-cancel, injectable `WorkFunc`, `signal.NotifyContext` in `main`, 2 s shutdown deadline (`AfterFunc` + timer vs `exited`) returning `DeadlineExceeded`. Tests: no cancel, cancel mid-run, stuck worker. Race-tested 20× in a row.
@@ -15,7 +15,9 @@
 Nothing blocking. Optional follow-ups for the TCP server are in `days/2026-11-16.md` (helper for the duplicated shutdown notice, client EOF wording, Ctrl+D, untested `EOF` branch). Code follow-ups in `phase1-go-fluency/todo-http-api` are still listed in `days/2026-09-30.md`.
 
 ## Next step
-Pick the next Phase 3 build. Suggested: "Rate limiter (token bucket or similar), benchmarked", which builds directly on today's timers and `select`, and leads into the `pprof`/benchmarking concept. Optional worker-pool nits are in `days/2026-11-30.md` (Stuck / open).
+Rate limiter session 1 (plan in `days/2026-12-01.md`). First action: create `rate-limiter/limiter.go` with `package ratelimiter`, `type Limiter struct{}` and `func New(rate float64, burst int) *Limiter`.
+
+**Year-end target (set 2026-12-01):** 30% of ROADMAP boxes by 2026-12-31 = 24/78. At 14/78 (18%) on 2026-12-01, so +10 needed. Planned route in `days/2026-12-01.md` reply / day logs.
 
 ## Background
 Hours are not tracked (decision 2026-10-06); pace is judged by ticks and day-file dates. No day files before 2026-09-30, see `days/2026-08-19_to_2026-09-25-summary.md`. Second computer: check that `go version` shows 1.27 (PATH order fix, 2026-11-10).
