@@ -17,7 +17,7 @@ Nothing blocking. Optional follow-ups for the TCP server are in `days/2026-11-16
 ## Next step
 Rate limiter session 1 (plan in `days/2026-12-01.md`). First action: create `rate-limiter/limiter.go` with `package ratelimiter`, `type Limiter struct{}` and `func New(rate float64, burst int) *Limiter`.
 
-**Year-end target (set 2026-12-01):** 30% of ROADMAP boxes by 2026-12-31 = 24/78. At 14/78 (18%) on 2026-12-01, so +10 needed. Planned route in `days/2026-12-01.md` reply / day logs.
+**Year-end target (set 2026-12-01):** 30% of ROADMAP boxes by 2026-12-31 = 24/78. At 14/78 (18%) on 2026-12-01, so +10 needed. Route (about 12–14 sessions): rate limiter build + profiling/benchmarking (2), pipelines → concurrency patterns (1), UDP → TCP vs UDP (1), strace/ss/tcpdump on the TCP server (1), systemd unit + permissions + journald logs → signals box (1), read-excellent-code project 1 (1). That brings it to 21/78. Then 3 more from: virtual memory, file descriptors/epoll, cgroups/namespaces, read-code project 2.
 
 ## Background
 Hours are not tracked (decision 2026-10-06); pace is judged by ticks and day-file dates. No day files before 2026-09-30, see `days/2026-08-19_to_2026-09-25-summary.md`. Second computer: check that `go version` shows 1.27 (PATH order fix, 2026-11-10).
