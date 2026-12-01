@@ -1,18 +1,21 @@
 # Status
 
-**Updated:** 2026-11-25
-**Phase / week:** Phase 1 complete. Phase 3 (Linux and networking) in progress: first Phase 3 build ("TCP server beyond echo") ticked 2026-11-16. Roadmap re-planned 2026-09-30 toward infrastructure software in Go.
+**Updated:** 2026-11-30
+**Phase / week:** Phase 1 complete. Phase 3 (Linux and networking) in progress: builds ticked: "TCP server beyond echo" (2026-11-16), "Worker pool with graceful shutdown" (2026-11-30). Roadmap re-planned 2026-09-30 toward infrastructure software in Go.
 **Project code lives in:** `../phase1-go-fluency/`, `../phase3-linux-networking/` (one folder and one `go.mod` per phase; renamed from `week01`–`week03` on 2026-11-23)
 
 ## In flight
-- `phase3-linux-networking/tcp-echo-server`: **done** (steps 1–6: line protocol `PING`/`ECHO`/`SET`/`GET`, length limit, mutex-guarded shared store, idle timeout, graceful shutdown via `signal.NotifyContext` + `context.AfterFunc` + `WaitGroup`; client with separate reader/writer goroutines). Race-tested, checked by hand.
-- `phase3-linux-networking/process-lifecycle`: **done** (2026-11-23). Child in its own process group with the terminal foreground, stdio passed through, TERM + CONT to the group, SIGKILL after a 3 s grace period (`7f071a6`), 128+N exit codes (143/137 tested). Orphans, zombies and the wrapper's threads (`futex`/`do_wait`/`ep_poll`, GOMAXPROCS) observed. Optional: pass on the received signal; a test for the grace period; Ctrl+C can't reach the wrapper while the child has the foreground (design question in `days/2026-11-23.md`).
+- Nothing in flight. Next Phase 3 build not picked yet (see Next step).
+
+## Done recently
+- `phase3-linux-networking/worker-pool`: **done** (2026-11-30, `b5060da`). Producer goroutine + unbuffered `jobs`, abort-on-cancel, injectable `WorkFunc`, `signal.NotifyContext` in `main`, 2 s shutdown deadline (`AfterFunc` + timer vs `exited`) returning `DeadlineExceeded`. Tests: no cancel, cancel mid-run, stuck worker. Race-tested 20× in a row.
+- `phase3-linux-networking/tcp-echo-server`: done 2026-11-16. `phase3-linux-networking/process-lifecycle`: done 2026-11-23 (optional follow-ups in `days/2026-11-23.md`).
 
 ## Stuck on
 Nothing blocking. Optional follow-ups for the TCP server are in `days/2026-11-16.md` (helper for the duplicated shutdown notice, client EOF wording, Ctrl+D, untested `EOF` branch). Code follow-ups in `phase1-go-fluency/todo-http-api` are still listed in `days/2026-09-30.md`.
 
 ## Next step
-"Worker pool with graceful shutdown" build (plan in `days/2026-11-24.md`), in `phase3-linux-networking/worker-pool`. Step 1 done 2026-11-24. Step 2 first half done 2026-11-25: real `signal.NotifyContext`, fake cancel goroutine removed, `go test -race ./worker-pool` passes. Next is step 2, second half: producer goroutine + `processed X, dropped Y`. First action: wrap the job-sending loop in `go func() { defer close(jobs); ... }()` with a `select` on `ctx.Done()` around the send.
+Pick the next Phase 3 build. Suggested: "Rate limiter (token bucket or similar), benchmarked", which builds directly on today's timers and `select`, and leads into the `pprof`/benchmarking concept. Optional worker-pool nits are in `days/2026-11-30.md` (Stuck / open).
 
 ## Background
 Hours are not tracked (decision 2026-10-06); pace is judged by ticks and day-file dates. No day files before 2026-09-30, see `days/2026-08-19_to_2026-09-25-summary.md`. Second computer: check that `go version` shows 1.27 (PATH order fix, 2026-11-10).

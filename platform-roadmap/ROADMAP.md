@@ -77,12 +77,12 @@ Concepts
 - [ ] TCP vs UDP, sockets — _TCP sockets done via `phase3-linux-networking/tcp-echo-server` (2026-11-16); UDP not covered yet_
 - [ ] HTTP, DNS, TLS
 - [ ] Load balancing and proxying
-- [ ] Concurrency patterns (pipelines, fan-in/out, worker pools)
+- [ ] Concurrency patterns (pipelines, fan-in/out, worker pools) — _worker pool + fan-in of results done 2026-11-30; pipelines not built yet_
 - [ ] Profiling (`pprof`) and benchmarking
 - [ ] Debugging tools: `strace`, `ss`, `tcpdump`
 
 Builds
-- [ ] Worker pool with graceful shutdown
+- [x] Worker pool with graceful shutdown — `phase3-linux-networking/worker-pool`, done 2026-11-30 (producer + unbuffered jobs, abort-on-cancel, injectable `WorkFunc`, 2 s shutdown deadline via `AfterFunc`, tests for cancel and stuck worker, race-tested)
 - [x] TCP server beyond echo (framing, concurrency, timeouts) — `phase3-linux-networking/tcp-echo-server`, done 2026-11-16 (line protocol + length limit, shared store, idle timeout, graceful shutdown, race-tested)
 - [ ] Rate limiter (token bucket or similar), benchmarked
 - [ ] A tiny container runtime using namespaces and cgroups (Go)

@@ -5,6 +5,15 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-11-30 — To test cancellation without sleeps, have the work signal the
+  test ("I started") and only then cancel. Use a buffered channel of 1 with a
+  non-blocking send (`select` + `default`): unbuffered, the send fails when the
+  test isn't listening yet, and the test hangs. ([day](../days/2026-11-30.md))
+- 2026-11-30 — To wait on a timer, receive from `timer.C`. A `*Timer` value
+  sent or held waits for nothing. See [timers](../concepts/timers.md).
+- 2026-11-30 — Two separate guarantees in a shutdown: close a results channel
+  only after `wg.Wait()` (no send on closed), and `select` on `ctx.Done()`
+  around every send (no blocking forever once nobody reads).
 - 2026-11-24 — Cancel only reaches a goroutine that's waiting inside a `select`
   with a `ctx.Done()` case. A `for range ch` loop blocks outside any select, so
   for a cancellable worker write `for { select { case <-ctx.Done(): return;

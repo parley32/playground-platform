@@ -12,6 +12,11 @@ choose to check it.
   listener at once.
 - **Cooperative cancellation** — cancelling doesn't kill goroutines. Each one
   must check `ctx.Done()`, usually in a `select`.
+- **Selecting doesn't stop work.** `go work()` + `select` on `ctx.Done()` only
+  stops *waiting*. The goroutine keeps running (and leaks if its result send
+  blocks). Pass `ctx` into the work so it can stop itself. Abandoning work is
+  only the fallback for code that won't take a `ctx` (the worker pool's
+  shutdown deadline).
 - **Make waits interruptible** — `select` on `ctx.Done()` and a timer/channel
   instead of `time.Sleep`, which can't be interrupted.
 - **Guard blocking sends** — `select { case <-ctx.Done(): return; case ch <- v: }`
@@ -56,6 +61,7 @@ case <-time.After(100 * time.Millisecond):
 requests, `context.WithValue`.
 
 ## Seen in
+- `phase3-linux-networking/worker-pool` (`WorkFunc` takes `ctx`, `AfterFunc` shutdown deadline, tests that cancel a passed-in `ctx`), [2026-11-30](../days/2026-11-30.md)
 - `phase1-go-fluency/worker-pool` (`WithCancel`, `doJob` select)
 - `phase1-go-fluency/concurrent-url-checker`
 - [2026-09-30 day log](../days/2026-09-30.md)
