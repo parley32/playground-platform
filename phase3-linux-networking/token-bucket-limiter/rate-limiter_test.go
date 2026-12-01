@@ -1,6 +1,7 @@
 package tokenbucketlimiter
 
 import (
+	"sync"
 	"testing"
 	"time"
 )
@@ -59,11 +60,11 @@ func TestAllowAfterClockAdvance(t *testing.T) {
 
 	clock.Advance(500 * time.Millisecond)
 	if !limiter.Allow() {
-		t.Fatalf("call %d: wanted true, got false", limiter.burst+1)
+		t.Fatalf("call %d: wanted true, got false", limiter.burst+2)
 	}
 
 	if limiter.Allow() {
-		t.Fatalf("call %d: wanted false, got true", limiter.burst+2)
+		t.Fatalf("call %d: wanted false, got true", limiter.burst+3)
 	}
 }
 
@@ -74,11 +75,31 @@ func TestBurstSizeLimit(t *testing.T) {
 	clock.Advance(1 * time.Hour)
 	for n := range limiter.burst {
 		if !limiter.Allow() {
-			t.Fatalf("call %d: wanted true, got false", n+1)
+			t.Fatalf("call %d: wanted true, got false", n+5)
 		}
 	}
 
 	if limiter.Allow() {
-		t.Fatalf("call %d: wanted false, got true", limiter.burst+1)
+		t.Fatalf("call %d: wanted false, got true", limiter.burst+5)
+	}
+}
+
+func TestAllowConcurrent(t *testing.T) {
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	limiter, _ := newTestLimiter(t)
+	totalAllowed := 0
+	for range 100 {
+		wg.Go(func() {
+			if limiter.Allow() {
+				mu.Lock()
+				totalAllowed++
+				mu.Unlock()
+			}
+		})
+	}
+	wg.Wait()
+	if totalAllowed != limiter.burst {
+		t.Fatalf("goroutine number error, want: %d, got: %d", limiter.burst, totalAllowed)
 	}
 }

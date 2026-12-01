@@ -2,10 +2,12 @@ package tokenbucketlimiter
 
 import (
 	"fmt"
+	"sync"
 	"time"
 )
 
 type Limiter struct {
+	mu     sync.Mutex // guarding tokens & last
 	tokens float64
 	last   time.Time
 	rate   float64
@@ -34,6 +36,8 @@ func New(rate float64, burst int) *Limiter {
 }
 
 func (l *Limiter) Allow() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	currentTime := l.now()
 	tokens := l.tokens + l.rate*(currentTime.Sub(l.last).Seconds())
 	l.tokens = min(float64(l.burst), tokens)
