@@ -1,13 +1,16 @@
 package tokenbucketlimiter
 
 import (
+	"context"
 	"sync"
 	"testing"
 	"time"
 )
 
 type fakeClock struct {
-	t time.Time
+	t         time.Time
+	lastAfter time.Duration
+	stuck     bool
 }
 
 func (clock *fakeClock) Now() time.Time {
@@ -16,6 +19,18 @@ func (clock *fakeClock) Now() time.Time {
 
 func (clock *fakeClock) Advance(d time.Duration) {
 	clock.t = clock.t.Add(d)
+}
+
+func (clock *fakeClock) After(d time.Duration) <-chan time.Time {
+	var timeValue <-chan time.Time
+	if !clock.stuck {
+		after := make(chan time.Time, 1)
+		clock.lastAfter = d
+		clock.Advance(d)
+		after <- clock.Now()
+		timeValue = after
+	}
+	return timeValue
 }
 
 func newTestLimiter(t *testing.T) (l *Limiter, clock *fakeClock) {
@@ -102,4 +117,44 @@ func TestAllowConcurrent(t *testing.T) {
 	if totalAllowed != limiter.burst {
 		t.Fatalf("goroutine number error, want: %d, got: %d", limiter.burst, totalAllowed)
 	}
+}
+
+func TestWait(t *testing.T) {
+	limiter, _ := newTestLimiter(t)
+	if err := limiter.Wait(context.Background()); err != nil {
+		t.Fatalf("want nil, got %v", err)
+	}
+}
+
+func TestWaitNilRate(t *testing.T) {
+	limiter, _ := newTestLimiter(t)
+	limiter.rate = 0
+	limiter.burst = 1
+	if !limiter.Allow() {
+		t.Fatalf("want true, got false")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := limiter.Wait(ctx); err != context.Canceled {
+		t.Fatalf("want nil, got %v", err)
+	}
+}
+
+func TestWaitSelectSuccess(t *testing.T) {
+	limiter, clock := newTestLimiter(t)
+	drainLimiter(t, limiter)
+
+	go func(t *testing.T) {
+		if err := limiter.Wait(context.Background()); err != nil {
+			t.Errorf("want error nil, got: %v", err)
+		}
+	}(t)
+	clock.After(1 * time.Second)
+	if clock.lastAfter != time.Duration(0.5*float64(time.Second)) {
+		t.Fatalf("want clock to move forward 0.5s, got: %fs", clock.lastAfter.Seconds())
+	}
+	if !limiter.Allow() {
+		t.Fatalf("want true, got false")
+	}
+
 }
