@@ -170,3 +170,22 @@ func TestWaitBlocked(t *testing.T) {
 		t.Fatalf("want Wait to request a 0.5s timer")
 	}
 }
+
+// Benchmarks
+
+func BenchmarkAllow(b *testing.B) {
+	l := New(1e9, 1e9)
+	for b.Loop() {
+		l.Allow()
+	}
+}
+
+func BenchmarkWait(b *testing.B) {
+	l := New(1e2, 1e9)
+	l.tokens = 1
+	for b.Loop() {
+		if err := l.Wait(context.Background()); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
