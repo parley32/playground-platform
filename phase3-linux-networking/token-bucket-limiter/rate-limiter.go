@@ -17,7 +17,7 @@ type Limiter struct {
 	after  func(time.Duration) <-chan time.Time
 }
 
-func newWithClock(rate float64, burst int, nowFunc func() time.Time) *Limiter {
+func newWithClock(rate float64, burst int, nowFunc func() time.Time, afterFunc func(time.Duration) <-chan time.Time) *Limiter {
 	if rate < 0 {
 		panic(fmt.Sprintf("tokenbucketlimiter: rate can't be < 0, got %f", rate))
 	}
@@ -30,11 +30,12 @@ func newWithClock(rate float64, burst int, nowFunc func() time.Time) *Limiter {
 		burst:  burst,
 		last:   nowFunc(),
 		now:    nowFunc,
+		after:  afterFunc,
 	}
 }
 
 func New(rate float64, burst int) *Limiter {
-	return newWithClock(rate, burst, time.Now)
+	return newWithClock(rate, burst, time.Now, time.After)
 }
 
 func (l *Limiter) takeTokenIfAvailable() bool {
@@ -61,18 +62,13 @@ func (l *Limiter) Wait(ctx context.Context) error {
 			return nil
 		}
 		var wake <-chan time.Time
-		var timer *time.Timer
 		if l.rate > 0 {
 			timeToNextToken := time.Duration(((1 - l.tokens) / l.rate) * float64(time.Second))
-			timer = time.NewTimer(timeToNextToken)
-			wake = timer.C
+			wake = l.after(timeToNextToken)
 		}
 		l.mu.Unlock()
 		select {
 		case <-ctx.Done():
-			if timer != nil {
-				timer.Stop()
-			}
 			return ctx.Err()
 		case <-wake:
 		}

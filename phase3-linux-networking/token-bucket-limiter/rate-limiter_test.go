@@ -2,6 +2,7 @@ package tokenbucketlimiter
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -23,9 +24,9 @@ func (clock *fakeClock) Advance(d time.Duration) {
 
 func (clock *fakeClock) After(d time.Duration) <-chan time.Time {
 	var timeValue <-chan time.Time
+	clock.lastAfter = d
 	if !clock.stuck {
 		after := make(chan time.Time, 1)
-		clock.lastAfter = d
 		clock.Advance(d)
 		after <- clock.Now()
 		timeValue = after
@@ -33,12 +34,13 @@ func (clock *fakeClock) After(d time.Duration) <-chan time.Time {
 	return timeValue
 }
 
-func newTestLimiter(t *testing.T) (l *Limiter, clock *fakeClock) {
+func newTestLimiter(t *testing.T, isStuck bool) (l *Limiter, clock *fakeClock) {
 	t.Helper()
 	clock = &fakeClock{t: time.Unix(0, 0)}
+	clock.stuck = isStuck
 	rate := 2.0
 	burst := 3
-	l = newWithClock(rate, burst, clock.Now)
+	l = newWithClock(rate, burst, clock.Now, clock.After)
 
 	return l, clock
 }
@@ -57,7 +59,7 @@ func drainLimiter(t *testing.T, l *Limiter) {
 }
 
 func TestAllowForBurst(t *testing.T) {
-	limiter, _ := newTestLimiter(t)
+	limiter, _ := newTestLimiter(t, false)
 	for n := range limiter.burst {
 		if !limiter.Allow() {
 			t.Fatalf("call %d: wanted true, got false", n+1)
@@ -70,7 +72,7 @@ func TestAllowForBurst(t *testing.T) {
 }
 
 func TestAllowAfterClockAdvance(t *testing.T) {
-	limiter, clock := newTestLimiter(t)
+	limiter, clock := newTestLimiter(t, false)
 	drainLimiter(t, limiter)
 
 	clock.Advance(500 * time.Millisecond)
@@ -84,7 +86,7 @@ func TestAllowAfterClockAdvance(t *testing.T) {
 }
 
 func TestBurstSizeLimit(t *testing.T) {
-	limiter, clock := newTestLimiter(t)
+	limiter, clock := newTestLimiter(t, false)
 	drainLimiter(t, limiter)
 
 	clock.Advance(1 * time.Hour)
@@ -102,7 +104,7 @@ func TestBurstSizeLimit(t *testing.T) {
 func TestAllowConcurrent(t *testing.T) {
 	var mu sync.Mutex
 	var wg sync.WaitGroup
-	limiter, _ := newTestLimiter(t)
+	limiter, _ := newTestLimiter(t, false)
 	totalAllowed := 0
 	for range 100 {
 		wg.Go(func() {
@@ -120,14 +122,14 @@ func TestAllowConcurrent(t *testing.T) {
 }
 
 func TestWait(t *testing.T) {
-	limiter, _ := newTestLimiter(t)
+	limiter, _ := newTestLimiter(t, false)
 	if err := limiter.Wait(context.Background()); err != nil {
 		t.Fatalf("want nil, got %v", err)
 	}
 }
 
 func TestWaitNilRate(t *testing.T) {
-	limiter, _ := newTestLimiter(t)
+	limiter, _ := newTestLimiter(t, false)
 	limiter.rate = 0
 	limiter.burst = 1
 	if !limiter.Allow() {
@@ -135,26 +137,36 @@ func TestWaitNilRate(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := limiter.Wait(ctx); err != context.Canceled {
-		t.Fatalf("want nil, got %v", err)
+	if err := limiter.Wait(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("want context canceled, got %v", err)
 	}
 }
 
 func TestWaitSelectSuccess(t *testing.T) {
-	limiter, clock := newTestLimiter(t)
+	limiter, clock := newTestLimiter(t, false)
 	drainLimiter(t, limiter)
 
-	go func(t *testing.T) {
-		if err := limiter.Wait(context.Background()); err != nil {
-			t.Errorf("want error nil, got: %v", err)
-		}
-	}(t)
-	clock.After(1 * time.Second)
+	if err := limiter.Wait(context.Background()); err != nil {
+		t.Errorf("want error nil, got: %v", err)
+	}
 	if clock.lastAfter != time.Duration(0.5*float64(time.Second)) {
 		t.Fatalf("want clock to move forward 0.5s, got: %fs", clock.lastAfter.Seconds())
 	}
-	if !limiter.Allow() {
-		t.Fatalf("want true, got false")
+	if limiter.Allow() {
+		t.Fatalf("want false, got true")
 	}
 
+}
+
+func TestWaitBlocked(t *testing.T) {
+	limiter, clock := newTestLimiter(t, true)
+	ctx, cancel := context.WithCancel(context.Background())
+	drainLimiter(t, limiter)
+	cancel()
+	if err := limiter.Wait(ctx); !errors.Is(err, context.Canceled) {
+		t.Errorf("want context canceled, got: %v", err)
+	}
+	if clock.lastAfter != time.Duration(0.5*float64(time.Second)) {
+		t.Fatalf("want Wait to request a 0.5s timer")
+	}
 }
