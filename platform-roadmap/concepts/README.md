@@ -18,6 +18,7 @@ Entry format: one-line summary · minimal example · common mistakes · "Seen in
 - [Modules and packages](modules-and-packages.md)
 - [Testing: table tests, subtests, -race and -cover](testing.md)
 - [Error handling: sentinels, wrapping, Is and As](error-handling.md)
+- [Profiling and benchmarking: testing.B, pprof](profiling-and-benchmarking.md)
 
 ## Concurrency
 - [Mutexes, data races and WaitGroups](mutexes-and-waitgroups.md)
