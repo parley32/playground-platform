@@ -39,7 +39,7 @@ Concepts
 - [x] Syntax, types, structs, methods, slices, maps
 - [x] Interfaces and embedding — _interfaces explained 2026-09-30; embedding not covered yet_
 - [x] Error handling (wrapping, `errors.Is/As`, sentinel errors) — _explained 2026-09-30; custom error types not covered yet_
-- [x] Testing (table tests, `go test`, `-race`, `-cover`) — _explained 2026-10-06; `t.Parallel`, `httptest`, benchmarks not covered yet_
+- [x] Testing (table tests, `go test`, `-race`, `-cover`) — _explained 2026-10-06; `t.Parallel`, `httptest` not covered yet; benchmarks covered 2026-12-09_
 - [x] Modules and package layout — _explained 2026-10-06; `go get`, `internal/`, workspaces not covered yet_
 - [x] Goroutines and channels — _explained 2026-09-30; `select` patterns, fan-in/out not covered yet_
 - [x] Mutexes and `sync` package — _explained 2026-09-30; `RWMutex`, `sync.Once`, `atomic` not covered yet_
@@ -78,13 +78,13 @@ Concepts
 - [ ] HTTP, DNS, TLS
 - [ ] Load balancing and proxying
 - [ ] Concurrency patterns (pipelines, fan-in/out, worker pools) — _worker pool + fan-in of results done 2026-11-30; pipelines not built yet_
-- [ ] Profiling (`pprof`) and benchmarking
+- [x] Profiling (`pprof`) and benchmarking — `phase3-linux-networking/token-bucket-limiter`, 2026-12-09 (`b.Loop`, `b.RunParallel` + `-cpu`, `-benchmem`/allocs and escape analysis, CPU, mutex and memory profiles read with `pprof -top`/`-list`; `-http` flame graphs, `trace` not covered)
 - [ ] Debugging tools: `strace`, `ss`, `tcpdump`
 
 Builds
 - [x] Worker pool with graceful shutdown — `phase3-linux-networking/worker-pool`, done 2026-11-30 (producer + unbuffered jobs, abort-on-cancel, injectable `WorkFunc`, 2 s shutdown deadline via `AfterFunc`, tests for cancel and stuck worker, race-tested)
 - [x] TCP server beyond echo (framing, concurrency, timeouts) — `phase3-linux-networking/tcp-echo-server`, done 2026-11-16 (line protocol + length limit, shared store, idle timeout, graceful shutdown, race-tested)
-- [ ] Rate limiter (token bucket or similar), benchmarked
+- [x] Rate limiter (token bucket or similar), benchmarked — `phase3-linux-networking/token-bucket-limiter`, done 2026-12-09 (lazy refill, injectable clock and timer, `Allow` + `Wait(ctx)`, fake-clock tests, race-clean; contention measured: 48.9 → 79.7 ns/op from 1 to 12 CPUs, mutex profile blames the deferred `Unlock`)
 - [ ] A tiny container runtime using namespaces and cgroups (Go)
 
 ## Phase 4 — Containers and Kubernetes as a developer

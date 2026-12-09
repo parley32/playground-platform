@@ -5,6 +5,15 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-09 — Perfect scaling in a parallel benchmark (ns/op halves per
+  doubling of CPUs) on code with a shared lock means the benchmark isn't
+  sharing anything: state created inside `b.RunParallel`'s function is per
+  goroutine. Build shared state before `RunParallel`. ([day](../days/2026-12-09.md))
+- 2026-12-09 — A benchmark has to put the code on the path you mean to
+  measure: a huge refill rate kept `Wait` on its fast path, so it measured
+  `Allow` twice. Check ns/op and allocs/op make sense for that path.
+- 2026-12-09 — The mutex profile charges waiting to the lock holder's
+  `Unlock` (with `defer`, shown at the `return` line), summed over all waiters.
 - 2026-12-09 — A goroutine in a test that nobody waits for makes a test that
   can't fail: the test returns, and a late `t.Errorf` is lost or panics. If the
   call doesn't need to run concurrently (cancel first, then call), drop the
