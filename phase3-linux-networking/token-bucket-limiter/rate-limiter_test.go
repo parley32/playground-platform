@@ -189,3 +189,12 @@ func BenchmarkWait(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkAllowParallel(b *testing.B) {
+	l := New(1e9, 1e9)
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			l.Allow()
+		}
+	})
+}
