@@ -5,6 +5,13 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-09 — A goroutine in a test that nobody waits for makes a test that
+  can't fail: the test returns, and a late `t.Errorf` is lost or panics. If the
+  call doesn't need to run concurrently (cancel first, then call), drop the
+  goroutine. ([day](../days/2026-12-09.md))
+- 2026-12-09 — `select` picks at random among ready cases. To test the
+  cancel path, give the fake timer a channel that never fires (nil), or the
+  test is flaky.
 - 2026-12-01 — Inject time as a field (`now func() time.Time`) through an
   unexported constructor, and read it once per call. Set every time-derived
   field (like `last`) from the same injected clock, or a fake clock in tests
