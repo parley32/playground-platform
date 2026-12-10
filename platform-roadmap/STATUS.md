@@ -17,7 +17,7 @@ Nothing. Next build not started.
 Nothing blocking. Optional follow-ups for the TCP server are in `days/2026-11-16.md` (helper for the duplicated shutdown notice, client EOF wording, Ctrl+D, untested `EOF` branch). Code follow-ups in `phase1-go-fluency/todo-http-api` are still listed in `days/2026-09-30.md`.
 
 ## Next step
-UDP build to close "TCP vs UDP, sockets" (1 session), in a new `phase3-linux-networking/udp-echo`. Not planned yet: plan it at the start of the next session.
+UDP build to close "TCP vs UDP, sockets" (1 session), in a new `phase3-linux-networking/udp-echo`. First action: create `udp-echo/server.go` with `func serve(ctx context.Context, conn net.PacketConn) error`. Plan in `days/2026-12-11.md`.
 
 **Year-end target (set 2026-12-01):** 30% of ROADMAP boxes by 2026-12-31 = 24/78. At 14/78 (18%) on 2026-12-01, so +10 needed. 16/78 (21%) on 2026-12-09. 17/78 (22%) on 2026-12-10, +7 needed in 21 days. Route (about 12–14 sessions): ~~rate limiter build + profiling/benchmarking (2)~~ done 2026-12-09, ~~pipelines → concurrency patterns (1)~~ done 2026-12-10, UDP → TCP vs UDP (1), strace/ss/tcpdump on the TCP server (1), systemd unit + permissions + journald logs → signals box (1), read-excellent-code project 1 (1). That brings it to 21/78. Then 3 more from: virtual memory, file descriptors/epoll, cgroups/namespaces, read-code project 2.
 

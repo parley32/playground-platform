@@ -26,6 +26,7 @@ Entry format: one-line summary · minimal example · common mistakes · "Seen in
 - [context: cancellation and timeouts](context-cancellation.md)
 - [Timers: time.Timer, .C, time.After](timers.md)
 - [Graceful shutdown (signals, waking blocked reads, WaitGroup)](graceful-shutdown.md)
+- [Pipelines, fan-out and fan-in (and a synctest leak test)](pipelines-fan-out-fan-in.md)
 - [Goroutines vs OS threads (G/M/P, netpoller, syscalls)](goroutines-vs-os-threads.md)
 
 ## Databases

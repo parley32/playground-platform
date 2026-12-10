@@ -63,7 +63,7 @@ for v := range c {
 
 ## Not covered yet
 nil channels,
-directional channel types in depth (`<-chan`, `chan<-`), fan-in/fan-out patterns.
+directional channel types in depth (`<-chan`, `chan<-`). Fan-in/fan-out: see [pipelines](pipelines-fan-out-fan-in.md).
 
 ## Seen in
 - `phase1-go-fluency/concurrent-channel-sum-calculator` (unbuffered, count receives)
