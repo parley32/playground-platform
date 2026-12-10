@@ -5,6 +5,12 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-10 — Several goroutines sending on one channel: none of them may
+  close it. Give each its own output and fan in with a `merge` that closes
+  once, after `wg.Wait()`. ([day](../days/2026-12-10.md))
+- 2026-12-10 — To prove a pipeline leaks nothing on cancel, run it in
+  `synctest.Test`, read one value, cancel, and stop reading. Then remove a
+  `ctx.Done()` case and check the test goes red.
 - 2026-12-09 — Perfect scaling in a parallel benchmark (ns/op halves per
   doubling of CPUs) on code with a shared lock means the benchmark isn't
   sharing anything: state created inside `b.RunParallel`'s function is per

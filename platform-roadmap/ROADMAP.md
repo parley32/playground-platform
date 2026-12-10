@@ -77,7 +77,7 @@ Concepts
 - [ ] TCP vs UDP, sockets — _TCP sockets done via `phase3-linux-networking/tcp-echo-server` (2026-11-16); UDP not covered yet_
 - [ ] HTTP, DNS, TLS
 - [ ] Load balancing and proxying
-- [ ] Concurrency patterns (pipelines, fan-in/out, worker pools) — _worker pool + fan-in of results done 2026-11-30; pipelines not built yet_
+- [x] Concurrency patterns (pipelines, fan-in/out, worker pools) — worker pool `phase3-linux-networking/worker-pool` (2026-11-30); pipeline `phase3-linux-networking/pipeline` (2026-12-10: `gen → 3× square → merge → sum`, cancel test in `synctest` proves no leaked goroutines)
 - [x] Profiling (`pprof`) and benchmarking — `phase3-linux-networking/token-bucket-limiter`, 2026-12-09 (`b.Loop`, `b.RunParallel` + `-cpu`, `-benchmem`/allocs and escape analysis, CPU, mutex and memory profiles read with `pprof -top`/`-list`; `-http` flame graphs, `trace` not covered)
 - [ ] Debugging tools: `strace`, `ss`, `tcpdump`
 
