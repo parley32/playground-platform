@@ -5,6 +5,15 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-16 — UDP truncation is silent: a datagram bigger than the read
+  buffer returns `n` = buffer size with no error, and the rest is gone (the
+  next read is the next datagram). Size UDP buffers for the largest datagram
+  you accept. ([day](../days/2026-12-16.md))
+- 2026-12-16 — When the code under test closes a socket on shutdown, a test
+  cleanup that also closes it gets `net.ErrClosed`. Allow it with `errors.Is`.
+- 2026-12-16 — Check `err` before using `n`, never inside `if n != 0`: a
+  failing read usually returns `n == 0`, so the error is skipped and the loop
+  spins.
 - 2026-12-10 — Several goroutines sending on one channel: none of them may
   close it. Give each its own output and fan in with a `merge` that closes
   once, after `wg.Wait()`. ([day](../days/2026-12-10.md))

@@ -74,7 +74,7 @@ Concepts
 - [ ] Virtual memory
 - [ ] File descriptors, epoll / I/O models — _saw the netpoller in `epoll_wait` (`ep_poll`) and non-blocking sockets, 2026-11-23; not built anything with epoll directly_
 - [ ] cgroups and namespaces (what a container actually is)
-- [ ] TCP vs UDP, sockets — _TCP sockets done via `phase3-linux-networking/tcp-echo-server` (2026-11-16); UDP not covered yet_
+- [x] TCP vs UDP, sockets — _TCP via `phase3-linux-networking/tcp-echo-server` (2026-11-16), UDP via `phase3-linux-networking/udp-echo` (2026-12-16)_
 - [ ] HTTP, DNS, TLS
 - [ ] Load balancing and proxying
 - [x] Concurrency patterns (pipelines, fan-in/out, worker pools) — worker pool `phase3-linux-networking/worker-pool` (2026-11-30); pipeline `phase3-linux-networking/pipeline` (2026-12-10: `gen → 3× square → merge → sum`, cancel test in `synctest` proves no leaked goroutines)
