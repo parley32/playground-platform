@@ -12,6 +12,7 @@ Entry format: one-line summary · minimal example · common mistakes · "Seen in
 
 ## Networking
 - [TCP listeners and connections](tcp-listeners-and-connections.md)
+- [UDP sockets: one socket for all clients, boundaries, silent truncation](udp-sockets.md)
 
 ## Go language
 - [Interfaces (and dependency injection)](interfaces.md)
