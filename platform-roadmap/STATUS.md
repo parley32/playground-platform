@@ -5,7 +5,7 @@
 **Project code lives in:** `../phase1-go-fluency/`, `../phase3-linux-networking/` (one folder and one `go.mod` per phase; renamed from `week01`–`week03` on 2026-11-23)
 
 ## In flight
-Nothing. Next build not started.
+systemd and logs, started 2026-12-17 (session 2 that day): plan in `days/2026-12-17.md` under `## Plan (session 2)`.
 
 ## Done recently
 - strace / ss / tcpdump on `tcp-echo-server`: **done** 2026-12-17 (1 session, no new code). One connection traced at all three levels, plus the accept queue (server frozen with Ctrl+Z), keepalive, and both close orders. Ticked "Debugging tools".
