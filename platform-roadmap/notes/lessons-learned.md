@@ -5,6 +5,14 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-17 — A program under a supervisor (systemd, Kubernetes, Docker)
+  must exit non-zero on failure: returning from `main` is exit 0, so a
+  failed startup looks like a clean finish and isn't restarted. Use
+  `os.Exit(1)` (calling cleanup first: `os.Exit` skips defers) and write the
+  error to stderr. ([day](../days/2026-12-17.md))
+- 2026-12-17 — An empty unit file makes systemd report the unit as
+  "masked". If that's unexpected, check that the save to `/etc` worked
+  (it needs root).
 - 2026-12-17 — `CLOSE-WAIT` never clears by itself: the kernel waits for the
   owning program to call `close()`. A growing `CLOSE-WAIT` count means a
   connection leak in that program (in Go, a missing `Close()`, e.g. on a

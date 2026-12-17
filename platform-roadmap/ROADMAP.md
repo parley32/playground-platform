@@ -70,7 +70,7 @@ Builds
 
 Concepts
 - [x] Processes, threads, scheduling — `phase3-linux-networking/process-lifecycle` (2026-11-23)
-- [ ] Signals, permissions, systemd, logs — _signals done: `NotifyContext` (2026-11-16), process groups, forwarding, TERM/CONT/KILL, 128+N (`phase3-linux-networking/process-lifecycle`, 2026-11-19/23); permissions, systemd, logs not covered_
+- [x] Signals, permissions, systemd, logs — _signals: `NotifyContext` (2026-11-16), process groups, forwarding, TERM/CONT/KILL, 128+N (`phase3-linux-networking/process-lifecycle`, 2026-11-19/23); permissions, systemd, journald: `tcp-echo-server` as a service under its own system user, stop/kill/restart, exit-code fix (2026-12-17)_
 - [ ] Virtual memory
 - [ ] File descriptors, epoll / I/O models — _saw the netpoller in `epoll_wait` (`ep_poll`) and non-blocking sockets, 2026-11-23; not built anything with epoll directly_
 - [ ] cgroups and namespaces (what a container actually is)
