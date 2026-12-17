@@ -79,7 +79,7 @@ Concepts
 - [ ] Load balancing and proxying
 - [x] Concurrency patterns (pipelines, fan-in/out, worker pools) — worker pool `phase3-linux-networking/worker-pool` (2026-11-30); pipeline `phase3-linux-networking/pipeline` (2026-12-10: `gen → 3× square → merge → sum`, cancel test in `synctest` proves no leaked goroutines)
 - [x] Profiling (`pprof`) and benchmarking — `phase3-linux-networking/token-bucket-limiter`, 2026-12-09 (`b.Loop`, `b.RunParallel` + `-cpu`, `-benchmem`/allocs and escape analysis, CPU, mutex and memory profiles read with `pprof -top`/`-list`; `-http` flame graphs, `trace` not covered)
-- [ ] Debugging tools: `strace`, `ss`, `tcpdump`
+- [x] Debugging tools: `strace`, `ss`, `tcpdump` — on `phase3-linux-networking/tcp-echo-server`, 2026-12-17: one connection traced as syscalls (`accept4`, `EAGAIN` + `epoll_pwait`, `read`/`write`/`close`), socket states (`LISTEN`, `ESTAB`, `TIME-WAIT`, `CLOSE-WAIT`, `FIN-WAIT-2`, accept queue) and packets (handshake, data + ACKs, FINs, keepalive); both close orders
 
 Builds
 - [x] Worker pool with graceful shutdown — `phase3-linux-networking/worker-pool`, done 2026-11-30 (producer + unbuffered jobs, abort-on-cancel, injectable `WorkFunc`, 2 s shutdown deadline via `AfterFunc`, tests for cancel and stuck worker, race-tested)

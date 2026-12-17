@@ -5,6 +5,16 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-17 — `CLOSE-WAIT` never clears by itself: the kernel waits for the
+  owning program to call `close()`. A growing `CLOSE-WAIT` count means a
+  connection leak in that program (in Go, a missing `Close()`, e.g. on a
+  `resp.Body`). `TIME-WAIT` and orphaned `FIN-WAIT-2` time out after 60s.
+  ([day](../days/2026-12-17.md))
+- 2026-12-17 — Connections accepted and data ACKed but no reply, with
+  `Recv-Q` growing on `LISTEN` or `ESTAB`, means the app has stopped calling
+  `accept`/`read`. The kernel does the handshake and ACKs without the app.
+- 2026-12-17 — Run strace on Go programs with `-f -o file`: syscalls run on
+  several threads. A split call's result is on the `<... resumed>` line.
 - 2026-12-16 — UDP truncation is silent: a datagram bigger than the read
   buffer returns `n` = buffer size with no error, and the rest is gone (the
   next read is the next datagram). Size UDP buffers for the largest datagram
