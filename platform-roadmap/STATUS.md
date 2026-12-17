@@ -2,6 +2,7 @@
 
 **Updated:** 2026-12-17
 **Phase / week:** Phase 1 complete. Phase 3 (Linux and networking) in progress: builds ticked: "TCP server beyond echo" (2026-11-16), "Worker pool with graceful shutdown" (2026-11-30), "Rate limiter, benchmarked" (2026-12-09), "TCP vs UDP, sockets" (2026-12-16); concepts "Profiling and benchmarking" (2026-12-09), "Concurrency patterns" (2026-12-10), "Debugging tools: strace, ss, tcpdump" (2026-12-17), "Signals, permissions, systemd, logs" (2026-12-17); Ongoing "Read excellent code, project 1" (2026-12-17). Roadmap re-planned 2026-09-30 toward infrastructure software in Go.
+**Up next:** File descriptors, epoll / I/O models (raw `epoll` echo server)
 **Project code lives in:** `../phase1-go-fluency/`, `../phase3-linux-networking/` (one folder and one `go.mod` per phase; renamed from `week01`–`week03` on 2026-11-23)
 
 ## In flight

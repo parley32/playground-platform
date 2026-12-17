@@ -161,9 +161,9 @@ a service deployed, observable and running on Kubernetes.
 
 Read excellent code — log each project you study (package layout, interfaces,
 tests, errors). Good candidates: Kubernetes controllers, etcd, Terraform providers.
-- [x] Project 1: `golang.org/x/time/rate`, read against own `token-bucket-limiter` (2026-12-17): API, lazy refill, reserve-into-debt, time as a parameter, lock scope and errors
-- [ ] Project 2: _______
-- [ ] Project 3: _______
+- [x] Read excellent code, project 1: `golang.org/x/time/rate` — read against own `token-bucket-limiter` (2026-12-17): API, lazy refill, reserve-into-debt, time as a parameter, lock scope and errors
+- [ ] Read excellent code, project 2: _______
+- [ ] Read excellent code, project 3: _______
 
 Low-level stretch (Rust or C++), after Phase 5:
 - [ ] One small systems project in Rust or C++

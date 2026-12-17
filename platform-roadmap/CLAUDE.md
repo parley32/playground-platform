@@ -105,7 +105,7 @@ When they ask for review (or finish a milestone):
    - **Next** — the concrete next step (feeds tomorrow's first action).
 4. Tick any `ROADMAP.md` checkboxes that are genuinely done (a working,
    tested thing — not "read about it"). Mention what you ticked.
-5. Update `STATUS.md`.
+5. Update `STATUS.md`, including its `**Up next:**` line (see below).
 6. Concept library: if today involved a concept that isn't in `concepts/`
    yet, or deepened one that is, propose the entry ("You just used
    `context.WithCancel` for shutdown — add it to concepts?"). Write it on yes.
@@ -127,6 +127,15 @@ imperative, no trailing period):
   → `docs(roadmap): <summary>`
 - If asked to commit project code, use the fitting type for the change:
   `feat`, `fix`, `test`, `refactor`, `chore`.
+
+## Progress page
+
+`../progress-page/` is a public page built from `ROADMAP.md` and `STATUS.md` on
+every push. Its "Up next" is the `**Up next:**` line near the top of
+`STATUS.md`: one short line naming the topic of the next or in-flight session,
+in roadmap terms (e.g. `File descriptors, epoll / I/O models (raw epoll echo
+server)`). Update it whenever a box is ticked or a new session is planned. The
+page shows and counts the `## Phase …` and `## Ongoing` boxes.
 
 ## Concept library rules
 
