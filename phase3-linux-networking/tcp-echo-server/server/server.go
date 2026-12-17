@@ -62,8 +62,9 @@ func main() {
 
 	ln, err := net.Listen("tcp", "127.0.0.1:8080")
 	if err != nil {
-		fmt.Println("failed to listen:", err)
-		return
+		fmt.Fprintln(os.Stderr, "failed to listen:", err)
+		stop()
+		os.Exit(1)
 	}
 	defer ln.Close()
 	fmt.Println("listening on:", ln.Addr())
