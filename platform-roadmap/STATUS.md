@@ -5,7 +5,7 @@
 **Project code lives in:** `../phase1-go-fluency/`, `../phase3-linux-networking/` (one folder and one `go.mod` per phase; renamed from `week01`–`week03` on 2026-11-23)
 
 ## In flight
-Nothing. Uncommitted: the exit-code fix in `tcp-echo-server/server/server.go` (`os.Exit(1)` + stderr on listen failure). Optional: move timer creation out of the lock in `token-bucket-limiter` `Wait` (`days/2026-12-17.md`, session 3).
+Nothing. Optional: move timer creation out of the lock in `token-bucket-limiter` `Wait` (`days/2026-12-17.md`, session 3).
 
 ## Done recently
 - Read excellent code, project 1: `golang.org/x/time/rate` vs own `token-bucket-limiter`: **done** 2026-12-17 (session 3). Comparison in the day file. Ticked "Project 1".
