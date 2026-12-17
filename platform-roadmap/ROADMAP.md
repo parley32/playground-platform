@@ -161,7 +161,7 @@ a service deployed, observable and running on Kubernetes.
 
 Read excellent code — log each project you study (package layout, interfaces,
 tests, errors). Good candidates: Kubernetes controllers, etcd, Terraform providers.
-- [ ] Project 1: _______
+- [x] Project 1: `golang.org/x/time/rate`, read against own `token-bucket-limiter` (2026-12-17): API, lazy refill, reserve-into-debt, time as a parameter, lock scope and errors
 - [ ] Project 2: _______
 - [ ] Project 3: _______
 

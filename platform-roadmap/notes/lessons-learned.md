@@ -5,6 +5,11 @@ Format: `YYYY-MM-DD — lesson (link to day file or code if useful)`
 
 ---
 
+- 2026-12-17 — When an error stands for a known condition (a deadline,
+  not found, closed), wrap the sentinel with `%w` even when failing early,
+  so `errors.Is` still matches it. `x/time/rate`'s early "would exceed context
+  deadline" error doesn't, and `errors.Is(err, context.DeadlineExceeded)`
+  misses it. ([day](../days/2026-12-17.md))
 - 2026-12-17 — A program under a supervisor (systemd, Kubernetes, Docker)
   must exit non-zero on failure: returning from `main` is exit 0, so a
   failed startup looks like a clean finish and isn't restarted. Use
