@@ -9,10 +9,12 @@ Entry format: one-line summary · minimal example · common mistakes · "Seen in
 - [Processes, PIDs and parent/child](processes.md)
 - [Stopping a child process: TERM → grace period → KILL](stopping-child-processes.md)
 - [File descriptors and stdin/stdout/stderr](file-descriptors.md)
+- [strace, ss, tcpdump: syscalls, sockets, packets](strace-ss-tcpdump.md)
 
 ## Networking
 - [TCP listeners and connections](tcp-listeners-and-connections.md)
 - [UDP sockets: one socket for all clients, boundaries, silent truncation](udp-sockets.md)
+- [TCP connection lifecycle: handshake, accept queue, TIME-WAIT, CLOSE-WAIT](tcp-connection-lifecycle.md)
 
 ## Go language
 - [Interfaces (and dependency injection)](interfaces.md)
