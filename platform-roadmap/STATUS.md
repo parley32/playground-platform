@@ -5,7 +5,7 @@
 **Project code lives in:** `../phase1-go-fluency/`, `../phase3-linux-networking/` (one folder and one `go.mod` per phase; renamed from `week01`–`week03` on 2026-11-23)
 
 ## In flight
-Nothing. Optional: move timer creation out of the lock in `token-bucket-limiter` `Wait` (`days/2026-12-17.md`, session 3).
+`phase3-linux-networking/epoll-echo` (raw epoll echo server, one goroutine), started 2026-12-17 (session 4). Plan in `days/2026-12-17.md` under `## Plan (session 4)`. Optional: move timer creation out of the lock in `token-bucket-limiter` `Wait` (`days/2026-12-17.md`, session 3).
 
 ## Done recently
 - Read excellent code, project 1: `golang.org/x/time/rate` vs own `token-bucket-limiter`: **done** 2026-12-17 (session 3). Comparison in the day file. Ticked "Project 1".
