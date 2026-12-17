@@ -10,6 +10,7 @@ Entry format: one-line summary · minimal example · common mistakes · "Seen in
 - [Stopping a child process: TERM → grace period → KILL](stopping-child-processes.md)
 - [File descriptors and stdin/stdout/stderr](file-descriptors.md)
 - [strace, ss, tcpdump: syscalls, sockets, packets](strace-ss-tcpdump.md)
+- [systemd services: units, users, stop/restart, journald](systemd-services.md)
 
 ## Networking
 - [TCP listeners and connections](tcp-listeners-and-connections.md)
