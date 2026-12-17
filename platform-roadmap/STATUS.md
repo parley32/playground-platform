@@ -5,7 +5,7 @@
 **Project code lives in:** `../phase1-go-fluency/`, `../phase3-linux-networking/` (one folder and one `go.mod` per phase; renamed from `week01`–`week03` on 2026-11-23)
 
 ## In flight
-Nothing. Uncommitted: the exit-code fix in `tcp-echo-server/server/server.go` (`os.Exit(1)` + stderr on listen failure).
+Read excellent code, project 1: `golang.org/x/time/rate` vs your token bucket, started 2026-12-17 (session 3). Plan in `days/2026-12-17.md` under `## Plan (session 3)`. Uncommitted: the exit-code fix in `tcp-echo-server/server/server.go` (`os.Exit(1)` + stderr on listen failure).
 
 ## Done recently
 - `tcp-echo-server` as a systemd service: **done** 2026-12-17 (session 2). Own system user, unit file in `/etc/systemd/system/echo-server.service`, journald via the stdout socket, stop = SIGTERM → graceful shutdown, SIGKILL → restart, listen failure now exits 1. Ticked "Signals, permissions, systemd, logs". The service is installed but not enabled.
