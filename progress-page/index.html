@@ -250,24 +250,6 @@
       margin: 0;
     }
 
-    .curve-label {
-      margin: 18px 0 0;
-      font-size: .8rem;
-      color: var(--muted);
-    }
-
-    #curve {
-      width: 100%;
-      height: 130px;
-      margin-top: 14px;
-      display: block;
-    }
-
-    #curve text {
-      font-size: 10px;
-      fill: var(--muted);
-    }
-
     /* roadmap */
     .roadmap {
       columns: 2 280px;
@@ -440,8 +422,6 @@
           <div class="donut" id="donut"><span id="pct">0%</span></div>
           <p id="progress-text"></p>
         </div>
-        <p class="curve-label">Progress over time</p>
-        <svg id="curve" viewBox="0 0 300 130" preserveAspectRatio="none" aria-label="Progress over time"></svg>
       </section>
 
       <section class="card wide">
@@ -523,11 +503,11 @@
 
       const items = data.roadmap.flatMap(s => s.items);
       const done = items.filter(i => i.done).length;
-      const next = items.find(i => !i.done);
+      // STATUS.md's "Up next" line; first unticked box if it's missing
+      const next = data.upNext || items.find(i => !i.done)?.label;
       document.getElementById("progress-text").innerHTML =
-        `<b>${done}</b> of ${items.length} topics done.` + (next ? `<br>Up next: <b>${md(next.label)}</b>` : "<br>All done! 🎉");
+        `<b>${done}</b> of ${items.length} topics done.` + (next ? `<br>Up next: <b>${md(next)}</b>` : "<br>All done! 🎉");
 
-      drawCurve(data.history);
       renderNote(data.note);
 
       document.getElementById("roadmap").innerHTML = data.roadmap.map(s => {
@@ -566,28 +546,6 @@
         !when ? "Note of the day" : today ? `Today's note · ${time}` : `Last note · ${ago(note.date)}`;
     }
 
-    function drawCurve(history) {
-      const svg = document.getElementById("curve");
-      if (!history || !history.length || Date.now() <= +new Date(history[0].date)) {
-        svg.style.display = "none"; svg.previousElementSibling.style.display = "none"; return;
-      }
-      const W = 300, H = 130, pad = 4;
-      const t0 = +new Date(history[0].date), t1 = Math.max(Date.now(), +new Date(history.at(-1).date));
-      const x = t => pad + (W - 2 * pad) * (t - t0) / (t1 - t0 || 1);
-      const y = p => H - 14 - (H - 24) * p / 100;
-      let d = "";
-      history.forEach((h, i) => {
-        const px = x(+new Date(h.date)), py = y(h.percent);
-        d += i ? ` H${px.toFixed(1)} V${py.toFixed(1)}` : `M${px.toFixed(1)} ${py.toFixed(1)}`;
-      });
-      d += ` H${x(t1).toFixed(1)}`;
-      const fmt = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: TZ });
-      svg.innerHTML =
-        `<path d="${d} V${H - 14} H${x(t0)} Z" fill="var(--accent-soft)" stroke="none"/>` +
-        `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
-        `<text x="${pad}" y="${H - 2}">${fmt(t0)}</text><text x="${W - pad}" y="${H - 2}" text-anchor="end">today</text>`;
-    }
-
     /* ---------- demo data, used when data.json isn't there (e.g. opening the file locally) ---------- */
     function demoData() {
       const now = Date.now(), h = 36e5;
@@ -602,8 +560,7 @@
         ["Phase 4", "Containers and Kubernetes", [[0, "Docker", ""], [0, "A Kubernetes controller in Go", ""]]],
       ].map(([phase, title, items]) => ({ phase, title, items: items.map(([d, label, note]) => ({ done: !!d, label, note })) }));
       const total = R.flatMap(s => s.items).length, done = R.flatMap(s => s.items).filter(i => i.done).length;
-      const history = [0, 1, 2, 3, 4].map((n, i) => ({ date: new Date(now - (240 - i * 50) * h).toISOString(), percent: Math.round(1000 * n / total) / 10 }));
-      return { percent: Math.round(1000 * done / total) / 10, roadmap: R, history, commits };
+      return { percent: Math.round(1000 * done / total) / 10, roadmap: R, upNext: "A tiny container runtime", commits };
     }
 
     fetch("data.json", { cache: "no-store" })

@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # full history, for the commit feed and the progress curve
+          fetch-depth: 0   # full history, for the commit feed
       - run: python3 progress-page/build_data.py
       - uses: actions/upload-pages-artifact@v3
         with:

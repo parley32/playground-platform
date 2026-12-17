@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build site/data.json from ROADMAP.md and the git history.
+"""Build progress-page/data.json from ROADMAP.md, STATUS.md and the git history.
 
 Run from the repo root (the GitHub Action does this on every push):
     python3 progress-page/build_data.py
 
-Only "## Phase ..." sections count towards progress; "Ongoing" and the
-other sections are left out.
+"## Phase ..." sections and "## Ongoing" count towards progress, the same
+boxes STATUS.md counts. "Up next" is the "**Up next:**" line in STATUS.md.
 """
 import json
 import re
@@ -15,10 +15,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROADMAP = Path("platform-roadmap/ROADMAP.md")
+STATUS = Path("platform-roadmap/STATUS.md")
+COUNTED = ("Phase", "Ongoing")  # "## ..." sections whose boxes are shown and counted
 OUT = Path("progress-page/data.json")
 NOTE = Path("progress-page/note.md")  # the "start of the day" note shown on the page
 MAX_COMMITS = 300  # enough for "today" counts and streaks
-# Commits and the progress curve only count from this day (Toulouse time).
+# Commits only count from this day (Toulouse time).
 TRACK_FROM = datetime(2026, 11, 16, tzinfo=ZoneInfo("Europe/Paris"))
 
 DATE = re.compile(r"\s*\(?\b\d{4}-\d{2}-\d{2}\b\)?")
@@ -40,6 +42,7 @@ def clean(text):
 
 TASK = re.compile(r"^\s*[-*]\s+\[( |x|X)\]\s+(.*)$")
 HEADING = re.compile(r"^##\s+(.*)$")
+UP_NEXT = re.compile(r"^\*\*Up next:\*\*\s*(.+)$", re.M)
 
 
 def git(*args):
@@ -52,8 +55,10 @@ def parse_roadmap(text):
     for line in text.splitlines():
         if m := HEADING.match(line):
             title = m.group(1).strip()
-            if title.startswith("Phase"):
+            if title.startswith(COUNTED):
                 phase, _, name = title.partition(" — ")
+                if not name:  # "Ongoing": no phase number
+                    phase, name = "", phase
                 current = {"phase": phase.strip(), "title": name.strip(), "items": []}
                 sections.append(current)
             else:
@@ -96,22 +101,12 @@ def note():
     return {"text": NOTE.read_text(encoding="utf-8").strip(), "date": date or None}
 
 
-def history():
-    """% complete after every commit that touched ROADMAP.md (oldest first)."""
-    out = git("log", "--reverse", "--follow", "--format=%H%x1f%cI", "--", str(ROADMAP))
-    points = []
-    for line in out.splitlines():
-        sha, date = line.split("\x1f")
-        try:
-            text = git("show", f"{sha}:{ROADMAP}")
-        except subprocess.CalledProcessError:
-            continue  # file deleted/renamed in that commit
-        points.append({"date": date, "percent": percent(text)})
-    # Everything before TRACK_FROM collapses into one starting point.
-    before = [pt for pt in points if datetime.fromisoformat(pt["date"]) < TRACK_FROM]
-    after = [pt for pt in points if datetime.fromisoformat(pt["date"]) >= TRACK_FROM]
-    start = {"date": TRACK_FROM.isoformat(), "percent": before[-1]["percent"] if before else 0.0}
-    return [start] + after
+def up_next():
+    """The "**Up next:**" line from STATUS.md (None if there isn't one)."""
+    if not STATUS.exists():
+        return None
+    m = UP_NEXT.search(STATUS.read_text(encoding="utf-8"))
+    return clean(m.group(1)) if m else None
 
 
 def main():
@@ -120,7 +115,7 @@ def main():
         "percent": percent(text),
         "roadmap": parse_roadmap(text),
         "trackFrom": TRACK_FROM.isoformat(),
-        "history": history(),
+        "upNext": up_next(),
         "commits": commits(),
         "note": note(),
     }
